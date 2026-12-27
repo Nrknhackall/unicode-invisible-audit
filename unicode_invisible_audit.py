@@ -47,7 +47,8 @@ def _candidate_files(path: Path) -> tuple[list[Path], Path]:
         raise FileNotFoundError(path)
     files = []
     for item in path.rglob('*'):
-        if any(part in SKIP_DIRS for part in item.parts):
+        relative = item.relative_to(path)
+        if any(part in SKIP_DIRS for part in relative.parts):
             continue
         if item.is_symlink():
             continue

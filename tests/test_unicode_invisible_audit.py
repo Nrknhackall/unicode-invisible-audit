@@ -46,6 +46,15 @@ class UnicodeAuditTests(unittest.TestCase):
             self.assertEqual(r.files, 1)
             self.assertEqual(len(r.findings), 1)
 
+    def test_explicit_scan_root_inside_skipped_directory_is_scanned(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / 'node_modules' / 'package'
+            root.mkdir(parents=True)
+            (root / 'sample.py').write_text('x\u200b', encoding='utf-8')
+            report = audit(root)
+            self.assertEqual(report.files, 1)
+            self.assertEqual(report.findings[0].codepoint, 'U+200B')
+
     def test_invalid_utf8_is_reported_without_bytes(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / 'bad.txt'; p.write_bytes(b'\xff')
